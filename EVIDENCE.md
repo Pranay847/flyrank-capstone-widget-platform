@@ -22,5 +22,25 @@ This file is filled from executable tests. Run \`npm test\` to reproduce every p
 
 ## Test transcript
 
-_Generated after the final verification run._
+Generated on 2026-09-10 with Node.js 24.11.1:
 
+    tests 9
+    pass 9
+    fail 0
+    duration_ms 604.0866
+
+## Live second-origin probe
+
+The API was started on port 3100 and the independent customer page on port 4000:
+
+    health: ok
+    customer page HTTP status: 200
+    customer page API target: http://localhost:3100
+    preflight HTTP status: 204
+    Access-Control-Allow-Origin: http://localhost:4000
+    submission accepted: true
+    geo provider: provider-a
+    tenant dashboard lead count: 1
+    durable worker: lead_notification completed
+
+The live probe used a documentation-only example address and did not transmit a real person's data.
