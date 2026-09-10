@@ -1,0 +1,13 @@
+name: flyrank-capstone-widget-platform
+run: npm run start:demo
+seed: npm run db:seed
+test: npm test
+base_url: http://localhost:3000
+endpoints:
+  health: GET /health
+  widget_create: POST /api/widgets
+  widget_config: GET /public/widgets/:id/config
+  submission: POST /public/widgets/:id/submissions
+  dashboard: GET /api/dashboard/submissions
+  stats: GET /api/dashboard/stats
+

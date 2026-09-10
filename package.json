@@ -1,0 +1,17 @@
+{
+  "name": "flyrank-capstone-widget-platform",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "start:demo": "node scripts/seed.js && node src/server.js",
+    "db:seed": "node scripts/seed.js",
+    "test": "node --test --test-concurrency=1",
+    "check": "node --check src/server.js"
+  }
+}
+

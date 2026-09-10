@@ -1,0 +1,19 @@
+services:
+  widget-platform:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      DATABASE_PATH: /app/data/widget-platform.db
+      TENANT_A_TOKEN: demo-tenant-a-token
+      TENANT_B_TOKEN: demo-tenant-b-token
+      GEO_PROVIDER_A_MODE: mock
+      GEO_PROVIDER_B_MODE: mock
+      NOTIFICATION_MODE: console
+    volumes:
+      - widget-data:/app/data
+
+volumes:
+  widget-data:
+
