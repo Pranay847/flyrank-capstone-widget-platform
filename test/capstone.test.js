@@ -105,6 +105,13 @@ test("auth and widget CRUD are tenant isolated", async () => {
 
 test("versioned widget delivery has cache headers and CORS", async () => {
   const app = await setup();
+  const dashboardPage = await fetch(app.baseUrl + "/dashboard");
+  assert.equal(dashboardPage.status, 200);
+  assert.match(await dashboardPage.text(), /Lead-capture dashboard/);
+  const spec = await fetch(app.baseUrl + "/openapi.yaml");
+  assert.equal(spec.status, 200);
+  assert.match(await spec.text(), /openapi: 3\.1\.0/);
+
   const script = await fetch(app.baseUrl + "/assets/widget.v1.js?id=wid_demo_contact");
   assert.equal(script.status, 200);
   assert.match(script.headers.get("cache-control"), /immutable/);
@@ -123,6 +130,11 @@ test("versioned widget delivery has cache headers and CORS", async () => {
   );
   assert.equal(preflight.status, 204);
   assert.equal(preflight.headers.get("access-control-allow-origin"), "http://localhost:4000");
+  const blockedPreflight = await fetch(
+    app.baseUrl + "/public/widgets/wid_demo_contact/submissions",
+    { method: "OPTIONS", headers: { Origin: "https://evil.example" } }
+  );
+  assert.equal(blockedPreflight.status, 403);
 
   const embed = await json(await fetch(
     app.baseUrl + "/api/widgets/wid_demo_contact/embed",
@@ -350,4 +362,3 @@ test("idempotency key stores exactly one submission", async () => {
   assert.equal(first.body.submissionId, replay.body.submissionId);
   assert.equal(app.repositories.submissions.countForWidget("wid_demo_contact"), 1);
 });
-

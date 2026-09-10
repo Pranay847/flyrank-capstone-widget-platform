@@ -25,6 +25,8 @@ import {
 
 const widgetScript = fs.readFileSync(new URL("../public/widget.v1.js", import.meta.url), "utf8");
 const demoPage = fs.readFileSync(new URL("../public/customer-site.html", import.meta.url), "utf8");
+const dashboardPage = fs.readFileSync(new URL("../public/dashboard.html", import.meta.url), "utf8");
+const apiSpec = fs.readFileSync(new URL("../openapi.yaml", import.meta.url), "utf8");
 
 function pathMatch(pathname, pattern) {
   const match = pathname.match(pattern);
@@ -86,7 +88,28 @@ export function createApplication(options) {
           "Content-Type": "text/html; charset=utf-8",
           "Cache-Control": "no-store"
         });
-        return res.end(demoPage);
+        return res.end(demoPage.replaceAll("http://localhost:3000", config.publicBaseUrl));
+      }
+
+      if (method === "GET" && url.pathname === "/dashboard") {
+        status = 200;
+        res.writeHead(status, {
+          "Content-Type": "text/html; charset=utf-8",
+          "Cache-Control": "no-store",
+          "Content-Security-Policy": "default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'",
+          "X-Content-Type-Options": "nosniff"
+        });
+        return res.end(dashboardPage);
+      }
+
+      if (method === "GET" && url.pathname === "/openapi.yaml") {
+        status = 200;
+        res.writeHead(status, {
+          "Content-Type": "application/yaml; charset=utf-8",
+          "Cache-Control": "public, max-age=300",
+          "X-Content-Type-Options": "nosniff"
+        });
+        return res.end(apiSpec);
       }
 
       let match = pathMatch(url.pathname, /^\/public\/widgets\/([^/]+)\/config$/);
@@ -212,4 +235,3 @@ export function createApplication(options) {
     services: { auth, widgetService, submissionService, dashboard, geo, notification }
   };
 }
-

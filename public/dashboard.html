@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Lead dashboard</title>
+    <style>
+      :root { color-scheme: light; font-family: Inter, ui-sans-serif, system-ui; color: #13213c; background: #eef2f8; }
+      body { max-width: 1080px; margin: 0 auto; padding: 2rem 1rem 4rem; }
+      header, section { background: white; border: 1px solid #d8deea; border-radius: 16px; padding: 1.25rem; margin-bottom: 1rem; }
+      .controls { display: flex; gap: .6rem; flex-wrap: wrap; }
+      input, button { font: inherit; padding: .7rem .85rem; border-radius: 8px; }
+      input { flex: 1; min-width: 260px; border: 1px solid #aeb8c8; }
+      button { border: 0; background: #2755d6; color: white; font-weight: 700; cursor: pointer; }
+      .cards { display: grid; grid-template-columns: repeat(auto-fit,minmax(180px,1fr)); gap: .75rem; }
+      .metric { border-radius: 12px; background: #f5f7fb; padding: 1rem; }
+      .metric strong { display: block; font-size: 1.7rem; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { padding: .65rem; border-bottom: 1px solid #e3e7ef; text-align: left; }
+      .error { color: #a52020; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <p>FlyRank Capstone</p>
+      <h1>Lead-capture dashboard</h1>
+      <div class="controls">
+        <input id="token" type="password" value="demo-tenant-a-token" aria-label="Bearer token">
+        <button id="load">Load tenant data</button>
+      </div>
+      <p id="status" role="status"></p>
+    </header>
+    <section>
+      <h2>Overview</h2>
+      <div id="metrics" class="cards"></div>
+    </section>
+    <section>
+      <h2>Recent submissions</h2>
+      <table>
+        <thead><tr><th>Created</th><th>Email</th><th>Name</th><th>Location</th><th>Widget</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </section>
+    <script>
+      const status = document.querySelector("#status");
+      async function api(path) {
+        const response = await fetch(path, { headers: { Authorization: "Bearer " + document.querySelector("#token").value } });
+        const body = await response.json();
+        if (!response.ok) throw new Error(body.error?.message || "Request failed");
+        return body.data;
+      }
+      async function load() {
+        status.className = "";
+        status.textContent = "Loading...";
+        try {
+          const [stats, submissions] = await Promise.all([api("/api/dashboard/stats"), api("/api/dashboard/submissions?limit=50")]);
+          document.querySelector("#metrics").innerHTML =
+            '<div class="metric"><span>Total leads</span><strong>' + stats.total + "</strong></div>" +
+            '<div class="metric"><span>Countries</span><strong>' + stats.byCountry.length + "</strong></div>" +
+            '<div class="metric"><span>Active widgets</span><strong>' + stats.byWidget.length + "</strong></div>";
+          document.querySelector("#rows").innerHTML = submissions.map((item) =>
+            "<tr><td>" + new Date(item.createdAt).toLocaleString() + "</td><td>" + escapeHtml(item.email) +
+            "</td><td>" + escapeHtml(item.name || "—") + "</td><td>" + escapeHtml([item.city, item.country].filter(Boolean).join(", ") || "Unknown") +
+            "</td><td>" + escapeHtml(item.widgetId) + "</td></tr>"
+          ).join("");
+          status.textContent = "Loaded " + submissions.length + " submissions.";
+        } catch (error) {
+          status.className = "error";
+          status.textContent = error.message;
+        }
+      }
+      function escapeHtml(value) {
+        const node = document.createElement("span");
+        node.textContent = value;
+        return node.innerHTML;
+      }
+      document.querySelector("#load").addEventListener("click", load);
+      load();
+    </script>
+  </body>
+</html>
+
