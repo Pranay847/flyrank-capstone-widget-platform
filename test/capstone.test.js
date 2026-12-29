@@ -362,3 +362,14 @@ test("idempotency key stores exactly one submission", async () => {
   assert.equal(first.body.submissionId, replay.body.submissionId);
   assert.equal(app.repositories.submissions.countForWidget("wid_demo_contact"), 1);
 });
+
+test("malformed percent-encoding in a path is a 400, not a 500", async () => {
+  const app = await setup();
+  const publicRoute = await json(await fetch(app.baseUrl + "/public/widgets/%E0%A4%A/config"));
+  assert.equal(publicRoute.response.status, 400);
+  assert.equal(publicRoute.body.error.code, "invalid_path");
+
+  const ownerRoute = await json(await fetch(app.baseUrl + "/api/widgets/%ZZ", { headers: auth() }));
+  assert.equal(ownerRoute.response.status, 400);
+  assert.equal(ownerRoute.body.error.code, "invalid_path");
+});

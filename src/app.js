@@ -30,7 +30,12 @@ const apiSpec = fs.readFileSync(new URL("../openapi.yaml", import.meta.url), "ut
 
 function pathMatch(pathname, pattern) {
   const match = pathname.match(pattern);
-  return match ? match.slice(1).map(decodeURIComponent) : null;
+  if (!match) return null;
+  try {
+    return match.slice(1).map(decodeURIComponent);
+  } catch {
+    throw new ApiError(400, "invalid_path", "Path contains malformed percent-encoding");
+  }
 }
 
 function authTenant(req, auth) {
