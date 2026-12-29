@@ -60,7 +60,10 @@ export function validateWidget(input, partial = false) {
     out.allowedOrigins = [...new Set(input.allowedOrigins.map(normalizeOrigin))];
   }
   if (!partial || "active" in input) {
-    out.active = "active" in input ? Boolean(input.active) : true;
+    if ("active" in input && typeof input.active !== "boolean") {
+      throw new ApiError(400, "invalid_active", "Widget active must be true or false");
+    }
+    out.active = "active" in input ? input.active : true;
   }
   return out;
 }

@@ -393,3 +393,32 @@ test("an email longer than 254 characters is rejected, not truncated and stored"
   assert.equal(submitted.body.error.code, "invalid_email");
   assert.equal(app.repositories.submissions.countForWidget("wid_demo_contact"), 0);
 });
+
+test("widget active flag must be a boolean (\"false\" no longer enables the widget)", async () => {
+  const app = await setup();
+  for (const active of ["false", "no", 0, null]) {
+    const created = await json(await fetch(app.baseUrl + "/api/widgets", {
+      method: "POST",
+      headers: { ...auth(), "Content-Type": "application/json" },
+      body: JSON.stringify({ ...widgetInput(), active })
+    }));
+    assert.equal(created.response.status, 400, "active=" + JSON.stringify(active));
+    assert.equal(created.body.error.code, "invalid_active");
+  }
+
+  const patched = await json(await fetch(app.baseUrl + "/api/widgets/wid_demo_contact", {
+    method: "PATCH",
+    headers: { ...auth(), "Content-Type": "application/json" },
+    body: JSON.stringify({ active: "false" })
+  }));
+  assert.equal(patched.response.status, 400);
+  assert.equal(app.repositories.widgets.findOwned("wid_demo_contact", app.seeded.tenantA.id).active, true);
+
+  const disabled = await json(await fetch(app.baseUrl + "/api/widgets/wid_demo_contact", {
+    method: "PATCH",
+    headers: { ...auth(), "Content-Type": "application/json" },
+    body: JSON.stringify({ active: false })
+  }));
+  assert.equal(disabled.response.status, 200);
+  assert.equal(disabled.body.data.active, false);
+});
