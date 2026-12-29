@@ -10,7 +10,13 @@ function validateSubmission(input) {
   if (!input || typeof input !== "object" || Array.isArray(input)) {
     throw new ApiError(400, "invalid_submission", "Submission must be a JSON object");
   }
-  const email = sanitizeText(input.email, 254).toLowerCase();
+  // Check length before truncating: slicing an overlong address can leave a
+  // different but still well-formed address that would be stored as the lead.
+  const rawEmail = typeof input.email === "string" ? input.email.trim() : "";
+  if (rawEmail.length > 254) {
+    throw new ApiError(422, "invalid_email", "A valid email address is required");
+  }
+  const email = rawEmail.toLowerCase();
   const name = sanitizeText(input.name ?? "", 100);
   const message = sanitizeText(input.message ?? "", 2000);
   const website = sanitizeText(input.website ?? "", 200);

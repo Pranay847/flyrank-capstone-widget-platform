@@ -373,3 +373,23 @@ test("malformed percent-encoding in a path is a 400, not a 500", async () => {
   assert.equal(ownerRoute.response.status, 400);
   assert.equal(ownerRoute.body.error.code, "invalid_path");
 });
+
+test("an email longer than 254 characters is rejected, not truncated and stored", async () => {
+  const app = await setup();
+  const email = "lead@" + "a".repeat(245) + ".example";
+  const submitted = await json(await fetch(
+    app.baseUrl + "/public/widgets/wid_demo_contact/submissions",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Origin: "http://localhost:4000",
+        "X-Forwarded-For": "203.0.113.40"
+      },
+      body: JSON.stringify({ email })
+    }
+  ));
+  assert.equal(submitted.response.status, 422);
+  assert.equal(submitted.body.error.code, "invalid_email");
+  assert.equal(app.repositories.submissions.countForWidget("wid_demo_contact"), 0);
+});
